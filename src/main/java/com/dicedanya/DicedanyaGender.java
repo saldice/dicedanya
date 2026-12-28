@@ -2,5 +2,7 @@ package com.dicedanya;
 
 public enum DicedanyaGender {
     MALE,
-    FEMALE
+    FEMALE,
+    TRANS,
+    FEMBOY
 }
