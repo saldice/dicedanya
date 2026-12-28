@@ -17,12 +17,14 @@ public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, Player
     private final DicedanyaBodyModel bodyModel;
 
     public DicedanyaBodyLayer(
-        RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent,
-        EntityModelSet modelSet
+        RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent
     ) {
         super(parent);
 
-        bodyModel = new DicedanyaBodyModel(
+        EntityModelSet modelSet =
+            Minecraft.getInstance().getEntityModels();
+
+        this.bodyModel = new DicedanyaBodyModel(
             modelSet.bakeLayer(DicedanyaBodyModel.LAYER_LOCATION)
         );
     }
@@ -40,11 +42,47 @@ public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, Player
         float netHeadYaw,
         float headPitch
     ) {
-        if (Minecraft.getInstance().player != player) return;
+        if (Minecraft.getInstance().player != player) {
+            return;
+        }
 
         PlayerModel<AbstractClientPlayer> parent = getParentModel();
 
         bodyModel.copyBodyPose(parent.body);
+
+        double chest = 0;
+        double waist = 0;
+        double hips = 0;
+        double buttocks = 0;
+
+        switch (DicedanyaScreen.gender) {
+            case MALE -> {
+                chest = DicedanyaScreen.maleChest;
+                waist = DicedanyaScreen.maleWaist;
+                hips = DicedanyaScreen.maleHips;
+                buttocks = DicedanyaScreen.maleButtocks;
+            }
+            case FEMALE -> {
+                chest = DicedanyaScreen.femaleChest;
+                waist = DicedanyaScreen.femaleWaist;
+                hips = DicedanyaScreen.femaleHips;
+                buttocks = DicedanyaScreen.femaleButtocks;
+            }
+            case TRANS -> {
+                chest = DicedanyaScreen.transChest;
+                waist = DicedanyaScreen.transWaist;
+                hips = DicedanyaScreen.transHips;
+                buttocks = DicedanyaScreen.transButtocks;
+            }
+            case FEMBOY -> {
+                chest = DicedanyaScreen.femboyChest;
+                waist = DicedanyaScreen.femboyWaist;
+                hips = DicedanyaScreen.femboyHips;
+                buttocks = DicedanyaScreen.femboyButtocks;
+            }
+        }
+
+        bodyModel.applyShape(chest, waist, hips, buttocks);
 
         VertexConsumer consumer = buffer.getBuffer(
             RenderType.entityCutoutNoCull(
