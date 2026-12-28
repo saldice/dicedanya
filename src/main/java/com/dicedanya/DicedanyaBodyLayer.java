@@ -22,7 +22,7 @@ public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, Player
     ) {
         super(parent);
 
-        this.bodyModel = new DicedanyaBodyModel(
+        bodyModel = new DicedanyaBodyModel(
             modelSet.bakeLayer(DicedanyaBodyModel.LAYER_LOCATION)
         );
     }
@@ -40,16 +40,16 @@ public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, Player
         float netHeadYaw,
         float headPitch
     ) {
-        if (Minecraft.getInstance().player != player) {
-            return;
-        }
+        if (Minecraft.getInstance().player != player) return;
 
         PlayerModel<AbstractClientPlayer> parent = getParentModel();
 
         bodyModel.copyBodyPose(parent.body);
 
         VertexConsumer consumer = buffer.getBuffer(
-            RenderType.entityCutoutNoCull(player.getSkinTextureLocation())
+            RenderType.entityCutoutNoCull(
+                player.getSkinTextureLocation()
+            )
         );
 
         bodyModel.render(
