@@ -1,8 +1,10 @@
 package com.dicedanya;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -22,8 +24,10 @@ public class DicedanyaScreen extends Screen {
 
     @Override
     protected void init() {
-        int x = 10;
-        int y = 35;
+        int left = 12;
+        int sliderWidth = Math.min(190, width - 145);
+        int right = width - 112;
+        int y = 38;
 
         addRenderableWidget(Button.builder(
             Component.literal("Тип: " + getGenderName()),
@@ -31,64 +35,78 @@ public class DicedanyaScreen extends Screen {
                 gender = DicedanyaGender.values()[
                     (gender.ordinal() + 1) % DicedanyaGender.values().length
                 ];
-                minecraft.setScreen(new DicedanyaScreen());
+                rebuildWidgets();
             }
-        ).bounds(x, y, 190, 20).build());
+        ).bounds(left, y, sliderWidth, 20).build());
 
         addRenderableWidget(Button.builder(
             Component.literal("Телосложение: " + getBuild().getDisplayName()),
             button -> {
                 DicedanyaBuild[] builds = DicedanyaBuild.values();
-
                 DicedanyaBuild next = builds[
                     (getBuild().ordinal() + 1) % builds.length
                 ];
 
                 DicedanyaBuildSettings.setBuild(gender, next);
                 DicedanyaConfig.save();
-                minecraft.setScreen(new DicedanyaScreen());
+                rebuildWidgets();
             }
-        ).bounds(x, y + 24, 190, 20).build());
+        ).bounds(left, y + 24, sliderWidth, 20).build());
 
         addRenderableWidget(Button.builder(
             Component.literal("FFV: " + (ffvEnabled ? "ВКЛ" : "ВЫКЛ")),
             button -> {
                 ffvEnabled = !ffvEnabled;
                 DicedanyaConfig.save();
-                minecraft.setScreen(new DicedanyaScreen());
+                rebuildWidgets();
             }
-        ).bounds(x, y + 48, 190, 20).build());
+        ).bounds(left, y + 48, sliderWidth, 20).build());
 
         int sliderY = y + 78;
 
         if (gender != DicedanyaGender.MALE) {
-            addSlider(x, sliderY, "Объём груди", 0);
-            addSlider(x, sliderY + 26, "Талия", 1);
-            addSlider(x, sliderY + 52, "Бёдра", 2);
-            addSlider(x, sliderY + 78, "Объём ягодиц", 3);
-            addSlider(x, sliderY + 104, "Рост", 4);
-            addSlider(x, sliderY + 130, "Длина ног", 5);
+            addSlider(left, sliderY, sliderWidth, "Объём груди", 0);
+            addSlider(left, sliderY + 25, sliderWidth, "Сужение талии", 1);
+            addSlider(left, sliderY + 50, sliderWidth, "Бёдра", 2);
+            addSlider(left, sliderY + 75, sliderWidth, "Объём ягодиц", 3);
+            addSlider(left, sliderY + 100, sliderWidth, "Рост", 4);
+            addSlider(left, sliderY + 125, sliderWidth, "Длина ног", 5);
         } else {
-            addSlider(x, sliderY, "Рост", 4);
-            addSlider(x, sliderY + 26, "Длина ног", 5);
+            addSlider(left, sliderY, sliderWidth, "Рост", 4);
+            addSlider(left, sliderY + 25, sliderWidth, "Длина ног", 5);
         }
 
         addRenderableWidget(Button.builder(
             Component.literal("Сбросить всё"),
-            button -> {
-                resetAll();
-                DicedanyaConfig.save();
-                minecraft.setScreen(new DicedanyaScreen());
-            }
-        ).bounds(x, height - 50, 190, 20).build());
+            button -> confirmReset()
+        ).bounds(right, height - 58, 100, 20).build());
 
         addRenderableWidget(Button.builder(
             Component.literal("Сохранить"),
             button -> {
                 DicedanyaConfig.save();
-                minecraft.setScreen(null);
+                Minecraft.getInstance().setScreen(null);
             }
-        ).bounds(x, height - 26, 190, 20).build());
+        ).bounds(right, height - 30, 100, 20).build());
+    }
+
+    private void confirmReset() {
+        Minecraft.getInstance().setScreen(new ConfirmScreen(
+            confirmed -> {
+                if (confirmed) {
+                    resetAll();
+                    DicedanyaConfig.save();
+                }
+
+                Minecraft.getInstance().setScreen(this);
+            },
+            Component.literal("Сброс настроек"),
+            Component.literal(
+                "Ты действительно хочешь сбросить все настройки персонажей?"
+            ),
+            Component.literal("Да, сбросить"),
+            Component.literal("Отмена")
+        ));
     }
 
     private DicedanyaBuild getBuild() {
@@ -177,16 +195,22 @@ public class DicedanyaScreen extends Screen {
         }
     }
 
-    private void addSlider(int x, int y, String name, int id) {
+    private void addSlider(
+        int x,
+        int y,
+        int sliderWidth,
+        String name,
+        int id
+    ) {
         addRenderableWidget(new AbstractSliderButton(
-            x, y, 190, 20,
+            x, y, sliderWidth, 20,
             Component.literal(name),
-            getValue(id)
+            Math.max(0.0, Math.min(1.0, getValue(id)))
         ) {
             @Override
             protected void updateMessage() {
                 setMessage(Component.literal(
-                    name + ": " + (int)(value * 500) + "%"
+                    name + ": " + (int) (value * 500) + "%"
                 ));
             }
 
@@ -198,15 +222,12 @@ public class DicedanyaScreen extends Screen {
     }
 
     private void resetAll() {
-        maleChest = maleWaist = maleHips = maleButtocks = maleHeight = maleLegs = 0;
-        femaleChest = femaleWaist = femaleHips = femaleButtocks = femaleHeight = femaleLegs = 0;
-        transChest = transWaist = transHips = transButtocks = transHeight = transLegs = 0;
-        femboyChest = femboyWaist = femboyHips = femboyButtocks = femboyHeight = femboyLegs = 0;
+        DicedanyaBuildSettings.resetAll();
 
-        DicedanyaBuildSettings.maleBuild = DicedanyaBuild.MEDIUM;
-        DicedanyaBuildSettings.femaleBuild = DicedanyaBuild.MEDIUM;
-        DicedanyaBuildSettings.transBuild = DicedanyaBuild.MEDIUM;
-        DicedanyaBuildSettings.femboyBuild = DicedanyaBuild.MEDIUM;
+        maleHeight = maleLegs = 0;
+        femaleHeight = femaleLegs = 0;
+        transHeight = transLegs = 0;
+        femboyHeight = femboyLegs = 0;
 
         gender = DicedanyaGender.MALE;
         ffvEnabled = false;
@@ -221,18 +242,37 @@ public class DicedanyaScreen extends Screen {
     ) {
         renderBackground(graphics);
 
+        graphics.fill(5, 5, width - 5, height - 5, 0xC0101010);
+        graphics.fill(8, 8, width - 8, 29, 0xFF373737);
+
         graphics.drawCenteredString(
-            font, "Dicedanya Editor",
-            width / 2, 12, 0xFFFFFF
+            font,
+            "Dicedanya Editor",
+            width / 2,
+            14,
+            0xFFFFFF
+        );
+
+        graphics.drawString(
+            font,
+            "Настройки персонажа",
+            12,
+            28,
+            0xFFFFFF
         );
 
         graphics.drawCenteredString(
-            font, "Предпросмотр",
-            width - 65, 45, 0xFFFFFF
+            font,
+            "Предпросмотр",
+            width - 65,
+            45,
+            0xFFFFFF
         );
 
         DicedanyaPreview.render(
-            graphics, width - 65, height / 2 + 25
+            graphics,
+            width - 65,
+            height / 2 + 25
         );
 
         super.render(graphics, mouseX, mouseY, partialTick);
