@@ -20,35 +20,47 @@ public class DicedanyaBodyModel {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
+        // Объём груди: две отдельные округлые формы
         root.addOrReplaceChild(
-            "chest",
+            "chestLeft",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(-4.5F, 1F, -2.5F, 9F, 5F, 5F),
+                .addBox(-2.3F, -10.5F, -3.0F, 2.2F, 2.8F, 2.0F),
             PartPose.ZERO
         );
 
+        root.addOrReplaceChild(
+            "chestRight",
+            CubeListBuilder.create()
+                .texOffs(16, 16)
+                .addBox(0.1F, -10.5F, -3.0F, 2.2F, 2.8F, 2.0F),
+            PartPose.ZERO
+        );
+
+        // Область талии
         root.addOrReplaceChild(
             "waist",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(-3.5F, 5F, -2.2F, 7F, 4F, 4.4F),
+                .addBox(-3.3F, -6.5F, -2.3F, 6.6F, 4.0F, 4.6F),
             PartPose.ZERO
         );
 
+        // Бёдра
         root.addOrReplaceChild(
             "hips",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(-4.5F, 8F, -2.5F, 9F, 3F, 5F),
+                .addBox(-4.5F, -3.5F, -2.5F, 9.0F, 3.5F, 5.0F),
             PartPose.ZERO
         );
 
+        // Объём ягодиц сзади
         root.addOrReplaceChild(
             "buttocks",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(-4.5F, 7F, 1.5F, 9F, 4F, 2F),
+                .addBox(-4.3F, -3.5F, 1.5F, 8.6F, 3.5F, 2.5F),
             PartPose.ZERO
         );
 
