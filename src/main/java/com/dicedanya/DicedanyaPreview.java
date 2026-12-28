@@ -13,11 +13,11 @@ public class DicedanyaPreview {
 
         InventoryScreen.renderEntityInInventoryFollowsMouse(
             graphics,
-            x - 25, y - 60,
-            x + 25, y + 60,
+            x,
+            y,
             35,
-            0,
-            0,
+            (float) x,
+            (float) y,
             mc.player
         );
     }
