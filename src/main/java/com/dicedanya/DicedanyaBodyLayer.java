@@ -4,13 +4,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.model.geom.EntityModelSet;
 
 public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
@@ -40,15 +40,11 @@ public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, Player
         float netHeadYaw,
         float headPitch
     ) {
-        Minecraft mc = Minecraft.getInstance();
-
-        if (mc.player != player) {
+        if (Minecraft.getInstance().player != player) {
             return;
         }
 
         PlayerModel<AbstractClientPlayer> parent = getParentModel();
-
-        bodyModel.copyBodyPose(parent.body);
 
         double chest = 0.0;
         double waist = 0.0;
@@ -62,21 +58,18 @@ public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, Player
                 hips = DicedanyaScreen.maleHips;
                 buttocks = DicedanyaScreen.maleButtocks;
             }
-
             case FEMALE -> {
                 chest = DicedanyaScreen.femaleChest;
                 waist = DicedanyaScreen.femaleWaist;
                 hips = DicedanyaScreen.femaleHips;
                 buttocks = DicedanyaScreen.femaleButtocks;
             }
-
             case TRANS -> {
                 chest = DicedanyaScreen.transChest;
                 waist = DicedanyaScreen.transWaist;
                 hips = DicedanyaScreen.transHips;
                 buttocks = DicedanyaScreen.transButtocks;
             }
-
             case FEMBOY -> {
                 chest = DicedanyaScreen.femboyChest;
                 waist = DicedanyaScreen.femboyWaist;
@@ -98,11 +91,18 @@ public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, Player
             )
         );
 
+        poseStack.pushPose();
+
+        // Привязываем дополнительные части непосредственно к торсу.
+        parent.body.translateAndRotate(poseStack);
+
         bodyModel.render(
             poseStack,
             consumer,
             packedLight,
             OverlayTexture.NO_OVERLAY
         );
+
+        poseStack.popPose();
     }
 }
