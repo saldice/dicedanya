@@ -1,85 +1,144 @@
 package com.dicedanya;
 
-import net.minecraftforge.fml.loading.FMLPaths;
-import java.io.*;
-import java.nio.file.*;
-import java.util.Properties;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
-public class DicedanyaConfig {
+public class DicedanyaScreen extends Screen {
 
-    private static final Path FILE =
-        FMLPaths.CONFIGDIR.get().resolve("dicedanya.properties");
+    public static DicedanyaGender gender = DicedanyaGender.MALE;
 
-    public static void load() {
-        Properties p = new Properties();
+    public static double maleChest = 0;
+    public static double maleWaist = 0;
+    public static double maleHips = 0;
+    public static double maleButtocks = 0;
+    public static double maleHeight = 0;
+    public static double maleLegs = 0;
 
-        try {
-            if (Files.exists(FILE)) {
-                try (InputStream in = Files.newInputStream(FILE)) {
-                    p.load(in);
-                }
+    public static double femaleChest = 0;
+    public static double femaleWaist = 0;
+    public static double femaleHips = 0;
+    public static double femaleButtocks = 0;
+    public static double femaleHeight = 0;
+    public static double femaleLegs = 0;
+
+    public DicedanyaScreen() {
+        super(Component.literal("Dicedanya Editor"));
+    }
+
+    @Override
+    protected void init() {
+        int x = width / 2 - 100;
+        int y = 55;
+
+        addRenderableWidget(Button.builder(
+            Component.literal("Гендер: " + getGenderName()),
+            button -> {
+                gender = gender == DicedanyaGender.MALE
+                    ? DicedanyaGender.FEMALE
+                    : DicedanyaGender.MALE;
+
+                minecraft.setScreen(new DicedanyaScreen());
             }
+        ).bounds(x, y, 200, 20).build());
 
-            DicedanyaScreen.gender =
-                "FEMALE".equals(p.getProperty("gender"))
-                ? DicedanyaGender.FEMALE
-                : DicedanyaGender.MALE;
+        addSlider(x, y + 30, "Chest", 0);
+        addSlider(x, y + 60, "Waist", 1);
+        addSlider(x, y + 90, "Hips", 2);
+        addSlider(x, y + 120, "Buttocks", 3);
+        addSlider(x, y + 150, "Height", 4);
+        addSlider(x, y + 180, "Leg length", 5);
 
-            DicedanyaScreen.maleChest = get(p, "maleChest");
-            DicedanyaScreen.maleWaist = get(p, "maleWaist");
-            DicedanyaScreen.maleHips = get(p, "maleHips");
-            DicedanyaScreen.maleButtocks = get(p, "maleButtocks");
-            DicedanyaScreen.maleHeight = get(p, "maleHeight");
-            DicedanyaScreen.maleLegs = get(p, "maleLegs");
+        addRenderableWidget(Button.builder(
+            Component.literal("Сохранить"),
+            button -> {
+                DicedanyaConfig.save();
+                minecraft.setScreen(null);
+            }
+        ).bounds(x, y + 215, 200, 20).build());
+    }
 
-            DicedanyaScreen.femaleChest = get(p, "femaleChest");
-            DicedanyaScreen.femaleWaist = get(p, "femaleWaist");
-            DicedanyaScreen.femaleHips = get(p, "femaleHips");
-            DicedanyaScreen.femaleButtocks = get(p, "femaleButtocks");
-            DicedanyaScreen.femaleHeight = get(p, "femaleHeight");
-            DicedanyaScreen.femaleLegs = get(p, "femaleLegs");
+    private String getGenderName() {
+        return gender == DicedanyaGender.MALE
+            ? "Мужчина" : "Женщина";
+    }
 
-        } catch (IOException e) {
-            e.printStackTrace();
+    private double getValue(int id) {
+        if (gender == DicedanyaGender.MALE) {
+            return switch (id) {
+                case 0 -> maleChest;
+                case 1 -> maleWaist;
+                case 2 -> maleHips;
+                case 3 -> maleButtocks;
+                case 4 -> maleHeight;
+                default -> maleLegs;
+            };
+        }
+
+        return switch (id) {
+            case 0 -> femaleChest;
+            case 1 -> femaleWaist;
+            case 2 -> femaleHips;
+            case 3 -> femaleButtocks;
+            case 4 -> femaleHeight;
+            default -> femaleLegs;
+        };
+    }
+
+    private void setValue(int id, double value) {
+        if (gender == DicedanyaGender.MALE) {
+            switch (id) {
+                case 0 -> maleChest = value;
+                case 1 -> maleWaist = value;
+                case 2 -> maleHips = value;
+                case 3 -> maleButtocks = value;
+                case 4 -> maleHeight = value;
+                case 5 -> maleLegs = value;
+            }
+        } else {
+            switch (id) {
+                case 0 -> femaleChest = value;
+                case 1 -> femaleWaist = value;
+                case 2 -> femaleHips = value;
+                case 3 -> femaleButtocks = value;
+                case 4 -> femaleHeight = value;
+                case 5 -> femaleLegs = value;
+            }
         }
     }
 
-    private static double get(Properties p, String key) {
-        try {
-            return Math.max(0, Math.min(1,
-                Double.parseDouble(p.getProperty(key, "0.0"))));
-        } catch (Exception e) {
-            return 0.0;
-        }
+    private void addSlider(int x, int y, String name, int id) {
+        addRenderableWidget(new AbstractSliderButton(
+            x, y, 200, 20,
+            Component.literal(name),
+            getValue(id)
+        ) {
+            @Override
+            protected void updateMessage() {
+                setMessage(Component.literal(
+                    name + ": " + (int)(50 + value * 150) + "%"
+                ));
+            }
+
+            @Override
+            protected void applyValue() {
+                setValue(id, value);
+            }
+        });
     }
 
-    public static void save() {
-        Properties p = new Properties();
+    @Override
+    public void render(GuiGraphics graphics, int mouseX,
+                       int mouseY, float partialTick) {
+        renderBackground(graphics);
 
-        p.setProperty("gender", DicedanyaScreen.gender.name());
+        graphics.drawCenteredString(
+            font, "Dicedanya Editor",
+            width / 2, 25, 0xFFFFFF
+        );
 
-        p.setProperty("maleChest", String.valueOf(DicedanyaScreen.maleChest));
-        p.setProperty("maleWaist", String.valueOf(DicedanyaScreen.maleWaist));
-        p.setProperty("maleHips", String.valueOf(DicedanyaScreen.maleHips));
-        p.setProperty("maleButtocks", String.valueOf(DicedanyaScreen.maleButtocks));
-        p.setProperty("maleHeight", String.valueOf(DicedanyaScreen.maleHeight));
-        p.setProperty("maleLegs", String.valueOf(DicedanyaScreen.maleLegs));
-
-        p.setProperty("femaleChest", String.valueOf(DicedanyaScreen.femaleChest));
-        p.setProperty("femaleWaist", String.valueOf(DicedanyaScreen.femaleWaist));
-        p.setProperty("femaleHips", String.valueOf(DicedanyaScreen.femaleHips));
-        p.setProperty("femaleButtocks", String.valueOf(DicedanyaScreen.femaleButtocks));
-        p.setProperty("femaleHeight", String.valueOf(DicedanyaScreen.femaleHeight));
-        p.setProperty("femaleLegs", String.valueOf(DicedanyaScreen.femaleLegs));
-
-        try {
-            Files.createDirectories(FILE.getParent());
-
-            try (OutputStream out = Files.newOutputStream(FILE)) {
-                p.store(out, "Dicedanya settings");
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 }
