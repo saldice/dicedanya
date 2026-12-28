@@ -1,6 +1,9 @@
 package com.dicedanya;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -16,11 +19,16 @@ public class DicedanyaBodyModel {
             "main"
         );
 
+    private final ModelPart root;
+
+    public DicedanyaBodyModel(ModelPart root) {
+        this.root = root;
+    }
+
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Верхняя часть тела
         root.addOrReplaceChild(
             "chest",
             CubeListBuilder.create()
@@ -29,7 +37,6 @@ public class DicedanyaBodyModel {
             PartPose.ZERO
         );
 
-        // Талия
         root.addOrReplaceChild(
             "waist",
             CubeListBuilder.create()
@@ -38,7 +45,6 @@ public class DicedanyaBodyModel {
             PartPose.ZERO
         );
 
-        // Бёдра
         root.addOrReplaceChild(
             "hips",
             CubeListBuilder.create()
@@ -47,7 +53,6 @@ public class DicedanyaBodyModel {
             PartPose.ZERO
         );
 
-        // Ягодицы
         root.addOrReplaceChild(
             "buttocks",
             CubeListBuilder.create()
@@ -57,5 +62,23 @@ public class DicedanyaBodyModel {
         );
 
         return LayerDefinition.create(mesh, 64, 64);
+    }
+
+    public void copyBodyPose(ModelPart playerBody) {
+        root.copyFrom(playerBody);
+    }
+
+    public void render(
+        PoseStack poseStack,
+        VertexConsumer consumer,
+        int packedLight,
+        int packedOverlay
+    ) {
+        root.render(
+            poseStack,
+            consumer,
+            packedLight,
+            packedOverlay
+        );
     }
 }
