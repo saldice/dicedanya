@@ -14,8 +14,17 @@ import net.minecraftforge.fml.common.Mod;
 public class DicedanyaRenderEvents {
 
     @SubscribeEvent
-    public static void addLayers(EntityRenderersEvent.AddLayers event) {
+    public static void registerLayers(
+        EntityRenderersEvent.RegisterLayerDefinitions event
+    ) {
+        event.registerLayerDefinition(
+            DicedanyaBodyModel.LAYER_LOCATION,
+            DicedanyaBodyModel::createBodyLayer
+        );
+    }
 
+    @SubscribeEvent
+    public static void addLayers(EntityRenderersEvent.AddLayers event) {
         PlayerRenderer normal = event.getSkin("default");
         PlayerRenderer slim = event.getSkin("slim");
 
