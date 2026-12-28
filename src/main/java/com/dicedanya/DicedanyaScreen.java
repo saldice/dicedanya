@@ -118,7 +118,7 @@ public class DicedanyaScreen extends Screen {
             @Override
             protected void updateMessage() {
                 setMessage(Component.literal(
-                    name + ": " + (int)(50 + value * 150) + "%"
+                    name + ": " + (int)(value * 500) + "%"
                 ));
             }
 
