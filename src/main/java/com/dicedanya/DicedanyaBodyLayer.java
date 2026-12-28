@@ -1,24 +1,24 @@
 package com.dicedanya;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
-public class DicedanyaBodyLayer extends RenderLayer<Player, PlayerModel<Player>> {
+public class DicedanyaBodyLayer
+    extends RenderLayer<Player, PlayerModel<Player>> {
 
     private final DicedanyaBodyModel bodyModel;
 
     public DicedanyaBodyLayer(
         RenderLayerParent<Player, PlayerModel<Player>> parent,
-        EntityModelSet modelSet
+        net.minecraft.client.model.geom.EntityModelSet modelSet
     ) {
         super(parent);
 
@@ -40,22 +40,23 @@ public class DicedanyaBodyLayer extends RenderLayer<Player, PlayerModel<Player>>
         float netHeadYaw,
         float headPitch
     ) {
-        if (player != net.minecraft.client.Minecraft.getInstance().player) {
+        if (Minecraft.getInstance().player != player) {
             return;
         }
 
         PlayerModel<Player> parent = getParentModel();
 
-        bodyModel.copyPropertiesFrom(parent);
+        bodyModel.copyBodyPose(parent.body);
 
-        ResourceLocation texture = player.getSkinTextureLocation();
+        VertexConsumer consumer = buffer.getBuffer(
+            RenderType.entityCutoutNoCull(player.getSkinTextureLocation())
+        );
 
-        bodyModel.renderToBuffer(
+        bodyModel.render(
             poseStack,
-            buffer.getBuffer(RenderType.entityCutoutNoCull(texture)),
+            consumer,
             packedLight,
-            OverlayTexture.NO_OVERLAY,
-            1.0F, 1.0F, 1.0F, 1.0F
+            OverlayTexture.NO_OVERLAY
         );
     }
 }
