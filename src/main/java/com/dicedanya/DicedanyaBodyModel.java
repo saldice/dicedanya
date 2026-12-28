@@ -37,52 +37,36 @@ public class DicedanyaBodyModel {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Верхняя часть торса
         root.addOrReplaceChild(
             "chest",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(
-                    -4.0F, -12.0F, -2.0F,
-                    8.0F, 5.0F, 4.0F
-                ),
-            PartPose.ZERO
+                .addBox(-4.0F, -11.0F, -2.0F, 8.0F, 5.0F, 4.0F),
+            PartPose.offset(0.0F, 0.0F, 0.0F)
         );
 
-        // Сужение талии
         root.addOrReplaceChild(
             "waist",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(
-                    -3.0F, -7.0F, -1.8F,
-                    6.0F, 4.0F, 3.6F
-                ),
-            PartPose.ZERO
+                .addBox(-3.0F, -6.0F, -2.0F, 6.0F, 3.0F, 4.0F),
+            PartPose.offset(0.0F, 0.0F, 0.0F)
         );
 
-        // Бёдра
         root.addOrReplaceChild(
             "hips",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(
-                    -4.0F, -3.0F, -2.0F,
-                    8.0F, 3.0F, 4.0F
-                ),
-            PartPose.ZERO
+                .addBox(-4.0F, -3.0F, -2.0F, 8.0F, 3.0F, 4.0F),
+            PartPose.offset(0.0F, 0.0F, 0.0F)
         );
 
-        // Объём ягодиц сзади
         root.addOrReplaceChild(
             "buttocks",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(
-                    -4.0F, -3.0F, 1.5F,
-                    8.0F, 3.0F, 2.0F
-                ),
-            PartPose.ZERO
+                .addBox(-4.0F, -3.0F, 1.0F, 8.0F, 3.0F, 2.0F),
+            PartPose.offset(0.0F, 0.0F, 0.0F)
         );
 
         return LayerDefinition.create(mesh, 64, 64);
@@ -98,21 +82,21 @@ public class DicedanyaBodyModel {
         double hipsValue,
         double buttocksValue
     ) {
-        chest.xScale = (float) (1.0 + chestValue * 0.5);
-        chest.yScale = (float) (1.0 + chestValue * 0.25);
-        chest.zScale = (float) (1.0 + chestValue * 0.7);
+        chest.xScale = (float) (1.0 + chestValue * 0.35);
+        chest.yScale = (float) (1.0 + chestValue * 0.15);
+        chest.zScale = (float) (1.0 + chestValue * 0.35);
 
-        waist.xScale = (float) (1.0 - waistValue * 0.35);
+        waist.xScale = (float) (1.0 - waistValue * 0.25);
         waist.yScale = 1.0F;
-        waist.zScale = (float) (1.0 - waistValue * 0.2);
+        waist.zScale = (float) (1.0 - waistValue * 0.15);
 
-        hips.xScale = (float) (1.0 + hipsValue * 0.5);
+        hips.xScale = (float) (1.0 + hipsValue * 0.35);
         hips.yScale = 1.0F;
-        hips.zScale = (float) (1.0 + hipsValue * 0.2);
+        hips.zScale = (float) (1.0 + hipsValue * 0.15);
 
-        buttocks.xScale = (float) (1.0 + buttocksValue * 0.5);
-        buttocks.yScale = (float) (1.0 + buttocksValue * 0.3);
-        buttocks.zScale = (float) (1.0 + buttocksValue * 0.8);
+        buttocks.xScale = (float) (1.0 + buttocksValue * 0.35);
+        buttocks.yScale = 1.0F;
+        buttocks.zScale = (float) (1.0 + buttocksValue * 0.45);
     }
 
     public void render(
