@@ -31,21 +31,17 @@ public class DicedanyaRenderEvents {
         PlayerRenderer slim = event.getSkin("slim");
 
         if (normal != null) {
-            normal.addLayer(
-                new DicedanyaBodyLayer(
-                    normal,
-                    event.getEntityModels()
-                )
-            );
+            normal.addLayer(new DicedanyaBodyLayer(
+                normal,
+                event.getEntityModels()
+            ));
         }
 
         if (slim != null) {
-            slim.addLayer(
-                new DicedanyaBodyLayer(
-                    slim,
-                    event.getEntityModels()
-                )
-            );
+            slim.addLayer(new DicedanyaBodyLayer(
+                slim,
+                event.getEntityModels()
+            ));
         }
     }
 }
