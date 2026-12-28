@@ -15,21 +15,35 @@ public class DicedanyaScreen extends Screen {
     public static double height = 0.0;
     public static double legs = 0.0;
 
+    public static DicedanyaGender gender = DicedanyaGender.MALE;
+
     public DicedanyaScreen() {
         super(Component.literal("Dicedanya Editor"));
     }
 
     @Override
     protected void init() {
-        int x = this.width / 2 - 100;
+        int x = width / 2 - 100;
         int y = 55;
 
-        addSlider(x, y, "Chest", v -> chest = v, chest);
-        addSlider(x, y + 30, "Waist", v -> waist = v, waist);
-        addSlider(x, y + 60, "Hips", v -> hips = v, hips);
-        addSlider(x, y + 90, "Buttocks", v -> buttocks = v, buttocks);
-        addSlider(x, y + 120, "Height", v -> height = v, height);
-        addSlider(x, y + 150, "Leg length", v -> legs = v, legs);
+        addRenderableWidget(Button.builder(
+            Component.literal("Гендер: " + getGenderName()),
+            button -> {
+                gender = gender == DicedanyaGender.MALE
+                    ? DicedanyaGender.FEMALE
+                    : DicedanyaGender.MALE;
+                button.setMessage(Component.literal(
+                    "Гендер: " + getGenderName()
+                ));
+            }
+        ).bounds(x, y, 200, 20).build());
+
+        addSlider(x, y + 30, "Chest", v -> chest = v, chest);
+        addSlider(x, y + 60, "Waist", v -> waist = v, waist);
+        addSlider(x, y + 90, "Hips", v -> hips = v, hips);
+        addSlider(x, y + 120, "Buttocks", v -> buttocks = v, buttocks);
+        addSlider(x, y + 150, "Height", v -> height = v, height);
+        addSlider(x, y + 180, "Leg length", v -> legs = v, legs);
 
         addRenderableWidget(Button.builder(
             Component.literal("Сохранить"),
@@ -37,7 +51,11 @@ public class DicedanyaScreen extends Screen {
                 DicedanyaConfig.save();
                 this.minecraft.setScreen(null);
             }
-        ).bounds(x, y + 185, 200, 20).build());
+        ).bounds(x, y + 210, 200, 20).build());
+    }
+
+    private String getGenderName() {
+        return gender == DicedanyaGender.MALE ? "Мужчина" : "Женщина";
     }
 
     private void addSlider(int x, int y, String name,
