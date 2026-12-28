@@ -4,13 +4,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.model.geom.EntityModelSet;
 
 public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
@@ -44,8 +44,6 @@ public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, Player
             return;
         }
 
-        PlayerModel<AbstractClientPlayer> parent = getParentModel();
-
         double chest = 0.0;
         double waist = 0.0;
         double hips = 0.0;
@@ -78,23 +76,15 @@ public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, Player
             }
         }
 
-        bodyModel.applyShape(
-            chest,
-            waist,
-            hips,
-            buttocks
-        );
+        bodyModel.applyShape(chest, waist, hips, buttocks);
 
         VertexConsumer consumer = buffer.getBuffer(
-            RenderType.entityCutoutNoCull(
-                player.getSkinTextureLocation()
-            )
+            RenderType.entityCutoutNoCull(player.getSkinTextureLocation())
         );
 
         poseStack.pushPose();
 
-        // Привязываем дополнительные части непосредственно к торсу.
-        parent.body.translateAndRotate(poseStack);
+        getParentModel().body.translateAndRotate(poseStack);
 
         bodyModel.render(
             poseStack,
