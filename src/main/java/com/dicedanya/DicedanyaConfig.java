@@ -31,33 +31,33 @@ public class DicedanyaConfig {
             DicedanyaScreen.ffvEnabled =
                 Boolean.parseBoolean(p.getProperty("ffv", "false"));
 
-            DicedanyaScreen.maleChest = get(p, "maleChest");
-            DicedanyaScreen.maleWaist = get(p, "maleWaist");
-            DicedanyaScreen.maleHips = get(p, "maleHips");
-            DicedanyaScreen.maleButtocks = get(p, "maleButtocks");
-            DicedanyaScreen.maleHeight = get(p, "maleHeight");
-            DicedanyaScreen.maleLegs = get(p, "maleLegs");
+            DicedanyaScreen.maleChest = get(p, "maleChest", 0.40);
+            DicedanyaScreen.maleWaist = get(p, "maleWaist", 0.35);
+            DicedanyaScreen.maleHips = get(p, "maleHips", 0.40);
+            DicedanyaScreen.maleButtocks = get(p, "maleButtocks", 0.40);
+            DicedanyaScreen.maleHeight = get(p, "maleHeight", 0.0);
+            DicedanyaScreen.maleLegs = get(p, "maleLegs", 0.0);
 
-            DicedanyaScreen.femaleChest = get(p, "femaleChest");
-            DicedanyaScreen.femaleWaist = get(p, "femaleWaist");
-            DicedanyaScreen.femaleHips = get(p, "femaleHips");
-            DicedanyaScreen.femaleButtocks = get(p, "femaleButtocks");
-            DicedanyaScreen.femaleHeight = get(p, "femaleHeight");
-            DicedanyaScreen.femaleLegs = get(p, "femaleLegs");
+            DicedanyaScreen.femaleChest = get(p, "femaleChest", 0.40);
+            DicedanyaScreen.femaleWaist = get(p, "femaleWaist", 0.35);
+            DicedanyaScreen.femaleHips = get(p, "femaleHips", 0.40);
+            DicedanyaScreen.femaleButtocks = get(p, "femaleButtocks", 0.40);
+            DicedanyaScreen.femaleHeight = get(p, "femaleHeight", 0.0);
+            DicedanyaScreen.femaleLegs = get(p, "femaleLegs", 0.0);
 
-            DicedanyaScreen.transChest = get(p, "transChest");
-            DicedanyaScreen.transWaist = get(p, "transWaist");
-            DicedanyaScreen.transHips = get(p, "transHips");
-            DicedanyaScreen.transButtocks = get(p, "transButtocks");
-            DicedanyaScreen.transHeight = get(p, "transHeight");
-            DicedanyaScreen.transLegs = get(p, "transLegs");
+            DicedanyaScreen.transChest = get(p, "transChest", 0.40);
+            DicedanyaScreen.transWaist = get(p, "transWaist", 0.35);
+            DicedanyaScreen.transHips = get(p, "transHips", 0.40);
+            DicedanyaScreen.transButtocks = get(p, "transButtocks", 0.40);
+            DicedanyaScreen.transHeight = get(p, "transHeight", 0.0);
+            DicedanyaScreen.transLegs = get(p, "transLegs", 0.0);
 
-            DicedanyaScreen.femboyChest = get(p, "femboyChest");
-            DicedanyaScreen.femboyWaist = get(p, "femboyWaist");
-            DicedanyaScreen.femboyHips = get(p, "femboyHips");
-            DicedanyaScreen.femboyButtocks = get(p, "femboyButtocks");
-            DicedanyaScreen.femboyHeight = get(p, "femboyHeight");
-            DicedanyaScreen.femboyLegs = get(p, "femboyLegs");
+            DicedanyaScreen.femboyChest = get(p, "femboyChest", 0.40);
+            DicedanyaScreen.femboyWaist = get(p, "femboyWaist", 0.35);
+            DicedanyaScreen.femboyHips = get(p, "femboyHips", 0.40);
+            DicedanyaScreen.femboyButtocks = get(p, "femboyButtocks", 0.40);
+            DicedanyaScreen.femboyHeight = get(p, "femboyHeight", 0.0);
+            DicedanyaScreen.femboyLegs = get(p, "femboyLegs", 0.0);
 
             DicedanyaBuildSettings.maleBuild = getBuild(p, "maleBuild");
             DicedanyaBuildSettings.femaleBuild = getBuild(p, "femaleBuild");
@@ -122,16 +122,16 @@ public class DicedanyaConfig {
         }
     }
 
-    private static double get(Properties p, String key) {
+    private static double get(Properties p, String key, double defaultValue) {
         try {
             double value = Double.parseDouble(
-                p.getProperty(key, "0")
+                p.getProperty(key, Double.toString(defaultValue))
             );
 
             return Math.max(0.0, Math.min(1.0, value));
 
         } catch (NumberFormatException e) {
-            return 0.0;
+            return defaultValue;
         }
     }
 
@@ -150,10 +150,7 @@ public class DicedanyaConfig {
         }
     }
 
-    private static DicedanyaBuild getBuild(
-        Properties p,
-        String key
-    ) {
+    private static DicedanyaBuild getBuild(Properties p, String key) {
         try {
             return DicedanyaBuild.valueOf(
                 p.getProperty(key, "MEDIUM")
