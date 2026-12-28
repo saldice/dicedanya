@@ -15,19 +15,28 @@ public class DicedanyaPlayerModel {
 
     @SubscribeEvent
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
-
         Minecraft mc = Minecraft.getInstance();
 
         if (mc.player == null) return;
+        if (event.getEntity() != mc.player) return;
 
-        if (!event.getEntity().equals(mc.player)) return;
-
-        double height = DicedanyaScreen.gender == DicedanyaGender.MALE
-            ? DicedanyaScreen.maleHeight
-            : DicedanyaScreen.femaleHeight;
+        double height = getHeight();
 
         float scale = (float) (0.75 + height * 0.5);
 
-        event.getPoseStack().scale(1.0F, scale, 1.0F);
+        event.getPoseStack().scale(
+            1.0F,
+            scale,
+            1.0F
+        );
+    }
+
+    private static double getHeight() {
+        return switch (DicedanyaScreen.gender) {
+            case MALE -> DicedanyaScreen.maleHeight;
+            case FEMALE -> DicedanyaScreen.femaleHeight;
+            case TRANS -> DicedanyaScreen.transHeight;
+            case FEMBOY -> DicedanyaScreen.femboyHeight;
+        };
     }
 }
