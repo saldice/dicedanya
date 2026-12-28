@@ -4,21 +4,21 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.player.Player;
 
-public class DicedanyaBodyLayer
-    extends RenderLayer<Player, PlayerModel<Player>> {
+public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
     private final DicedanyaBodyModel bodyModel;
 
     public DicedanyaBodyLayer(
-        RenderLayerParent<Player, PlayerModel<Player>> parent,
-        net.minecraft.client.model.geom.EntityModelSet modelSet
+        RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent,
+        EntityModelSet modelSet
     ) {
         super(parent);
 
@@ -32,7 +32,7 @@ public class DicedanyaBodyLayer
         PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
-        Player player,
+        AbstractClientPlayer player,
         float limbSwing,
         float limbSwingAmount,
         float partialTick,
@@ -44,7 +44,7 @@ public class DicedanyaBodyLayer
             return;
         }
 
-        PlayerModel<Player> parent = getParentModel();
+        PlayerModel<AbstractClientPlayer> parent = getParentModel();
 
         bodyModel.copyBodyPose(parent.body);
 
