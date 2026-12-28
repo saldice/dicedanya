@@ -20,9 +20,17 @@ public class DicedanyaBodyModel {
         );
 
     private final ModelPart root;
+    private final ModelPart chest;
+    private final ModelPart waist;
+    private final ModelPart hips;
+    private final ModelPart buttocks;
 
     public DicedanyaBodyModel(ModelPart root) {
         this.root = root;
+        this.chest = root.getChild("chest");
+        this.waist = root.getChild("waist");
+        this.hips = root.getChild("hips");
+        this.buttocks = root.getChild("buttocks");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -66,6 +74,25 @@ public class DicedanyaBodyModel {
 
     public void copyBodyPose(ModelPart playerBody) {
         root.copyFrom(playerBody);
+    }
+
+    public void applyShape(
+        double chestValue,
+        double waistValue,
+        double hipsValue,
+        double buttocksValue
+    ) {
+        chest.xScale = (float) (1.0 + chestValue * 0.5);
+        chest.zScale = (float) (1.0 + chestValue * 0.5);
+
+        waist.xScale = (float) (1.0 - waistValue * 0.5);
+        waist.zScale = (float) (1.0 - waistValue * 0.2);
+
+        hips.xScale = (float) (1.0 + hipsValue * 0.5);
+        hips.zScale = (float) (1.0 + hipsValue * 0.2);
+
+        buttocks.xScale = (float) (1.0 + buttocksValue * 0.5);
+        buttocks.zScale = (float) (1.0 + buttocksValue * 0.8);
     }
 
     public void render(
