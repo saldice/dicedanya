@@ -1,11 +1,11 @@
 package com.dicedanya;
 
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.resources.ResourceLocation;
 
 public class DicedanyaBodyModel {
@@ -20,29 +20,21 @@ public class DicedanyaBodyModel {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Объём груди: две отдельные округлые формы
+        // Верхняя часть тела
         root.addOrReplaceChild(
-            "chestLeft",
+            "chest",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(-2.3F, -10.5F, -3.0F, 2.2F, 2.8F, 2.0F),
+                .addBox(-4.2F, 0.5F, -2.4F, 8.4F, 5.5F, 4.8F),
             PartPose.ZERO
         );
 
-        root.addOrReplaceChild(
-            "chestRight",
-            CubeListBuilder.create()
-                .texOffs(16, 16)
-                .addBox(0.1F, -10.5F, -3.0F, 2.2F, 2.8F, 2.0F),
-            PartPose.ZERO
-        );
-
-        // Область талии
+        // Талия
         root.addOrReplaceChild(
             "waist",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(-3.3F, -6.5F, -2.3F, 6.6F, 4.0F, 4.6F),
+                .addBox(-3.2F, 5.5F, -2.1F, 6.4F, 3.5F, 4.2F),
             PartPose.ZERO
         );
 
@@ -51,16 +43,16 @@ public class DicedanyaBodyModel {
             "hips",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(-4.5F, -3.5F, -2.5F, 9.0F, 3.5F, 5.0F),
+                .addBox(-4.3F, 8.5F, -2.4F, 8.6F, 3.5F, 4.8F),
             PartPose.ZERO
         );
 
-        // Объём ягодиц сзади
+        // Ягодицы
         root.addOrReplaceChild(
             "buttocks",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(-4.3F, -3.5F, 1.5F, 8.6F, 3.5F, 2.5F),
+                .addBox(-4.2F, 8.0F, 1.6F, 8.4F, 3.5F, 2.2F),
             PartPose.ZERO
         );
 
