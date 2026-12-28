@@ -37,35 +37,51 @@ public class DicedanyaBodyModel {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
+        // Верхняя часть торса
         root.addOrReplaceChild(
             "chest",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(-4.2F, 0.5F, -2.4F, 8.4F, 5.5F, 4.8F),
+                .addBox(
+                    -4.0F, -12.0F, -2.0F,
+                    8.0F, 5.0F, 4.0F
+                ),
             PartPose.ZERO
         );
 
+        // Сужение талии
         root.addOrReplaceChild(
             "waist",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(-3.2F, 5.5F, -2.1F, 6.4F, 3.5F, 4.2F),
+                .addBox(
+                    -3.0F, -7.0F, -1.8F,
+                    6.0F, 4.0F, 3.6F
+                ),
             PartPose.ZERO
         );
 
+        // Бёдра
         root.addOrReplaceChild(
             "hips",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(-4.3F, 8.5F, -2.4F, 8.6F, 3.5F, 4.8F),
+                .addBox(
+                    -4.0F, -3.0F, -2.0F,
+                    8.0F, 3.0F, 4.0F
+                ),
             PartPose.ZERO
         );
 
+        // Объём ягодиц сзади
         root.addOrReplaceChild(
             "buttocks",
             CubeListBuilder.create()
                 .texOffs(16, 16)
-                .addBox(-4.2F, 8.0F, 1.6F, 8.4F, 3.5F, 2.2F),
+                .addBox(
+                    -4.0F, -3.0F, 1.5F,
+                    8.0F, 3.0F, 2.0F
+                ),
             PartPose.ZERO
         );
 
@@ -83,15 +99,19 @@ public class DicedanyaBodyModel {
         double buttocksValue
     ) {
         chest.xScale = (float) (1.0 + chestValue * 0.5);
-        chest.zScale = (float) (1.0 + chestValue * 0.5);
+        chest.yScale = (float) (1.0 + chestValue * 0.25);
+        chest.zScale = (float) (1.0 + chestValue * 0.7);
 
-        waist.xScale = (float) (1.0 - waistValue * 0.5);
+        waist.xScale = (float) (1.0 - waistValue * 0.35);
+        waist.yScale = 1.0F;
         waist.zScale = (float) (1.0 - waistValue * 0.2);
 
         hips.xScale = (float) (1.0 + hipsValue * 0.5);
+        hips.yScale = 1.0F;
         hips.zScale = (float) (1.0 + hipsValue * 0.2);
 
         buttocks.xScale = (float) (1.0 + buttocksValue * 0.5);
+        buttocks.yScale = (float) (1.0 + buttocksValue * 0.3);
         buttocks.zScale = (float) (1.0 + buttocksValue * 0.8);
     }
 
