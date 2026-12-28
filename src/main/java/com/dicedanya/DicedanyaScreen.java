@@ -30,8 +30,8 @@ public class DicedanyaScreen extends Screen {
 
     @Override
     protected void init() {
-        int x = width / 2 - 100;
-        int y = 55;
+        int x = 10;
+        int y = 45;
 
         addRenderableWidget(Button.builder(
             Component.literal("Гендер: " + getGenderName()),
@@ -42,14 +42,14 @@ public class DicedanyaScreen extends Screen {
 
                 minecraft.setScreen(new DicedanyaScreen());
             }
-        ).bounds(x, y, 200, 20).build());
+        ).bounds(x, y, 190, 20).build());
 
-        addSlider(x, y + 30, "Chest", 0);
-        addSlider(x, y + 60, "Waist", 1);
-        addSlider(x, y + 90, "Hips", 2);
-        addSlider(x, y + 120, "Buttocks", 3);
-        addSlider(x, y + 150, "Height", 4);
-        addSlider(x, y + 180, "Leg length", 5);
+        addSlider(x, y + 27, "Грудь", 0);
+        addSlider(x, y + 53, "Талия", 1);
+        addSlider(x, y + 79, "Бёдра", 2);
+        addSlider(x, y + 105, "Ягодицы", 3);
+        addSlider(x, y + 131, "Рост", 4);
+        addSlider(x, y + 157, "Длина ног", 5);
 
         addRenderableWidget(Button.builder(
             Component.literal("Сохранить"),
@@ -57,7 +57,7 @@ public class DicedanyaScreen extends Screen {
                 DicedanyaConfig.save();
                 minecraft.setScreen(null);
             }
-        ).bounds(x, y + 215, 200, 20).build());
+        ).bounds(x, y + 190, 190, 20).build());
     }
 
     private String getGenderName() {
@@ -111,7 +111,7 @@ public class DicedanyaScreen extends Screen {
 
     private void addSlider(int x, int y, String name, int id) {
         addRenderableWidget(new AbstractSliderButton(
-            x, y, 200, 20,
+            x, y, 190, 20,
             Component.literal(name),
             getValue(id)
         ) {
@@ -130,13 +130,34 @@ public class DicedanyaScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX,
-                       int mouseY, float partialTick) {
+    public void render(
+        GuiGraphics graphics,
+        int mouseX,
+        int mouseY,
+        float partialTick
+    ) {
         renderBackground(graphics);
 
         graphics.drawCenteredString(
-            font, "Dicedanya Editor",
-            width / 2, 25, 0xFFFFFF
+            font,
+            "Dicedanya Editor",
+            width / 2,
+            15,
+            0xFFFFFF
+        );
+
+        graphics.drawCenteredString(
+            font,
+            "Предпросмотр",
+            width - 65,
+            45,
+            0xFFFFFF
+        );
+
+        DicedanyaPreview.render(
+            graphics,
+            width - 65,
+            height / 2 + 25
         );
 
         super.render(graphics, mouseX, mouseY, partialTick);
