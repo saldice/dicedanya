@@ -9,11 +9,12 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.util.Mth;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 
 public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
-    private final ModelPart chest;
+    private final ModelPart chestLeft;
+    private final ModelPart chestRight;
     private final ModelPart waist;
     private final ModelPart hips;
     private final ModelPart buttocks;
@@ -27,10 +28,56 @@ public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, Player
             .getEntityModels()
             .bakeLayer(DicedanyaBodyModel.LAYER_LOCATION);
 
-        chest = root.getChild("chest");
+        chestLeft = root.getChild("chestLeft");
+        chestRight = root.getChild("chestRight");
         waist = root.getChild("waist");
         hips = root.getChild("hips");
         buttocks = root.getChild("buttocks");
+    }
+
+    private double value(int male, int female, int trans, int femboy) {
+        return switch (DicedanyaScreen.gender) {
+            case MALE -> getMaleValue(male);
+            case FEMALE -> getFemaleValue(female);
+            case TRANS -> getTransValue(trans);
+            case FEMBOY -> getFemboyValue(femboy);
+        };
+    }
+
+    private double getMaleValue(int id) {
+        return switch (id) {
+            case 0 -> DicedanyaScreen.maleChest;
+            case 1 -> DicedanyaScreen.maleWaist;
+            case 2 -> DicedanyaScreen.maleHips;
+            default -> DicedanyaScreen.maleButtocks;
+        };
+    }
+
+    private double getFemaleValue(int id) {
+        return switch (id) {
+            case 0 -> DicedanyaScreen.femaleChest;
+            case 1 -> DicedanyaScreen.femaleWaist;
+            case 2 -> DicedanyaScreen.femaleHips;
+            default -> DicedanyaScreen.femaleButtocks;
+        };
+    }
+
+    private double getTransValue(int id) {
+        return switch (id) {
+            case 0 -> DicedanyaScreen.transChest;
+            case 1 -> DicedanyaScreen.transWaist;
+            case 2 -> DicedanyaScreen.transHips;
+            default -> DicedanyaScreen.transButtocks;
+        };
+    }
+
+    private double getFemboyValue(int id) {
+        return switch (id) {
+            case 0 -> DicedanyaScreen.femboyChest;
+            case 1 -> DicedanyaScreen.femboyWaist;
+            case 2 -> DicedanyaScreen.femboyHips;
+            default -> DicedanyaScreen.femboyButtocks;
+        };
     }
 
     @Override
@@ -48,57 +95,43 @@ public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, Player
     ) {
         if (Minecraft.getInstance().player != entity) return;
 
-        double chestValue = DicedanyaScreen.gender == DicedanyaGender.MALE
-            ? DicedanyaScreen.maleChest
-            : DicedanyaScreen.femaleChest;
+        double chest = value(0, 0, 0, 0);
+        double waistValue = value(1, 1, 1, 1);
+        double hipsValue = value(2, 2, 2, 2);
+        double buttValue = value(3, 3, 3, 3);
 
-        double waistValue = DicedanyaScreen.gender == DicedanyaGender.MALE
-            ? DicedanyaScreen.maleWaist
-            : DicedanyaScreen.femaleWaist;
+        float chestVolume = (float) chest;
 
-        double hipsValue = DicedanyaScreen.gender == DicedanyaGender.MALE
-            ? DicedanyaScreen.maleHips
-            : DicedanyaScreen.femaleHips;
+        // Грудь: объём и выступ вперёд
+        chestLeft.xScale = 1.0F + chestVolume * 0.55F;
+        chestLeft.yScale = 1.0F + chestVolume * 0.35F;
+        chestLeft.zScale = 1.0F + chestVolume * 1.0F;
 
-        double buttValue = DicedanyaScreen.gender == DicedanyaGender.MALE
-            ? DicedanyaScreen.maleButtocks
-            : DicedanyaScreen.femaleButtocks;
+        chestRight.xScale = 1.0F + chestVolume * 0.55F;
+        chestRight.yScale = 1.0F + chestVolume * 0.35F;
+        chestRight.zScale = 1.0F + chestVolume * 1.0F;
 
-        float chestScale = 0.75F + (float) chestValue * 0.5F;
-        float waistScale = 0.75F + (float) waistValue * 0.5F;
-        float hipsScale = 0.75F + (float) hipsValue * 0.5F;
-        float buttScale = 0.75F + (float) buttValue * 0.5F;
+        // Талия
+        waist.xScale = 1.0F - (float) waistValue * 0.25F;
 
-        chest.xScale = chestScale;
-        waist.xScale = waistScale;
-        hips.xScale = hipsScale;
-        buttocks.xScale = buttScale;
+        // Бёдра
+        hips.xScale = 1.0F + (float) hipsValue * 0.45F;
+        hips.yScale = 1.0F + (float) hipsValue * 0.15F;
+
+        // Ягодицы
+        buttocks.xScale = 1.0F + (float) buttValue * 0.45F;
+        buttocks.yScale = 1.0F + (float) buttValue * 0.25F;
+        buttocks.zScale = 1.0F + (float) buttValue * 0.9F;
 
         poseStack.pushPose();
 
-        poseStack.translate(0.0D, 0.0D, 0.0D);
+        PlayerModel<AbstractClientPlayer> model = getParentModel();
 
-        var model = getParentModel();
-
-        renderPart(
-            poseStack, buffer, packedLight,
-            entity, model.body, chest
-        );
-
-        renderPart(
-            poseStack, buffer, packedLight,
-            entity, model.body, waist
-        );
-
-        renderPart(
-            poseStack, buffer, packedLight,
-            entity, model.body, hips
-        );
-
-        renderPart(
-            poseStack, buffer, packedLight,
-            entity, model.body, buttocks
-        );
+        renderPart(poseStack, buffer, packedLight, entity, model.body, chestLeft);
+        renderPart(poseStack, buffer, packedLight, entity, model.body, chestRight);
+        renderPart(poseStack, buffer, packedLight, entity, model.body, waist);
+        renderPart(poseStack, buffer, packedLight, entity, model.body, hips);
+        renderPart(poseStack, buffer, packedLight, entity, model.body, buttocks);
 
         poseStack.popPose();
     }
@@ -112,13 +145,16 @@ public class DicedanyaBodyLayer extends RenderLayer<AbstractClientPlayer, Player
         ModelPart part
     ) {
         poseStack.pushPose();
+
         body.translateAndRotate(poseStack);
 
         part.render(
             poseStack,
-            buffer.getBuffer(RenderType.entityCutoutNoCull(entity.getSkinTextureLocation())),
+            buffer.getBuffer(
+                RenderType.entityCutoutNoCull(entity.getSkinTextureLocation())
+            ),
             packedLight,
-            net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY
+            OverlayTexture.NO_OVERLAY
         );
 
         poseStack.popPose();
