@@ -19,10 +19,7 @@ public class DicedanyaBuildSettings {
         };
     }
 
-    public static void setBuild(
-        DicedanyaGender gender,
-        DicedanyaBuild build
-    ) {
+    public static void setBuild(DicedanyaGender gender, DicedanyaBuild build) {
         if (build == null) {
             build = DicedanyaBuild.MEDIUM;
         }
@@ -37,10 +34,19 @@ public class DicedanyaBuildSettings {
         applyBuild(gender, build);
     }
 
-    public static void applyBuild(
-        DicedanyaGender gender,
-        DicedanyaBuild build
-    ) {
+    public static void resetAll() {
+        maleBuild = DicedanyaBuild.MEDIUM;
+        femaleBuild = DicedanyaBuild.MEDIUM;
+        transBuild = DicedanyaBuild.MEDIUM;
+        femboyBuild = DicedanyaBuild.MEDIUM;
+
+        applyBuild(DicedanyaGender.MALE, maleBuild);
+        applyBuild(DicedanyaGender.FEMALE, femaleBuild);
+        applyBuild(DicedanyaGender.TRANS, transBuild);
+        applyBuild(DicedanyaGender.FEMBOY, femboyBuild);
+    }
+
+    public static void applyBuild(DicedanyaGender gender, DicedanyaBuild build) {
         switch (gender) {
             case MALE -> {
                 DicedanyaScreen.maleChest = build.getChest();
@@ -48,21 +54,18 @@ public class DicedanyaBuildSettings {
                 DicedanyaScreen.maleHips = build.getHips();
                 DicedanyaScreen.maleButtocks = build.getButtocks();
             }
-
             case FEMALE -> {
                 DicedanyaScreen.femaleChest = build.getChest();
                 DicedanyaScreen.femaleWaist = build.getWaist();
                 DicedanyaScreen.femaleHips = build.getHips();
                 DicedanyaScreen.femaleButtocks = build.getButtocks();
             }
-
             case TRANS -> {
                 DicedanyaScreen.transChest = build.getChest();
                 DicedanyaScreen.transWaist = build.getWaist();
                 DicedanyaScreen.transHips = build.getHips();
                 DicedanyaScreen.transButtocks = build.getButtocks();
             }
-
             case FEMBOY -> {
                 DicedanyaScreen.femboyChest = build.getChest();
                 DicedanyaScreen.femboyWaist = build.getWaist();
