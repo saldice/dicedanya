@@ -24,16 +24,28 @@ public class DicedanyaRenderEvents {
     }
 
     @SubscribeEvent
-    public static void addLayers(EntityRenderersEvent.AddLayers event) {
+    public static void addLayers(
+        EntityRenderersEvent.AddLayers event
+    ) {
         PlayerRenderer normal = event.getSkin("default");
         PlayerRenderer slim = event.getSkin("slim");
 
         if (normal != null) {
-            normal.addLayer(new DicedanyaBodyLayer(normal));
+            normal.addLayer(
+                new DicedanyaBodyLayer(
+                    normal,
+                    event.getEntityModels()
+                )
+            );
         }
 
         if (slim != null) {
-            slim.addLayer(new DicedanyaBodyLayer(slim));
+            slim.addLayer(
+                new DicedanyaBodyLayer(
+                    slim,
+                    event.getEntityModels()
+                )
+            );
         }
     }
 }
