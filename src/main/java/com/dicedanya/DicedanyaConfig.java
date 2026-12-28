@@ -1,8 +1,12 @@
 package com.dicedanya;
 
 import net.minecraftforge.fml.loading.FMLPaths;
-import java.io.*;
-import java.nio.file.*;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Properties;
 
 public class DicedanyaConfig {
@@ -15,21 +19,17 @@ public class DicedanyaConfig {
 
         try {
             if (Files.exists(FILE)) {
-                try (InputStream in = Files.newInputStream(FILE)) {
-                    p.load(in);
+                try (InputStream input = Files.newInputStream(FILE)) {
+                    p.load(input);
                 }
             }
 
-            try {
-                DicedanyaScreen.gender = DicedanyaGender.valueOf(
-                    p.getProperty("gender", "MALE")
-                );
-            } catch (IllegalArgumentException e) {
-                DicedanyaScreen.gender = DicedanyaGender.MALE;
-            }
+            DicedanyaScreen.gender = getGender(
+                p.getProperty("gender", "MALE")
+            );
 
             DicedanyaScreen.ffvEnabled =
-                Boolean.parseBoolean(p.getProperty("ffvEnabled", "false"));
+                Boolean.parseBoolean(p.getProperty("ffv", "false"));
 
             DicedanyaScreen.maleChest = get(p, "maleChest");
             DicedanyaScreen.maleWaist = get(p, "maleWaist");
@@ -59,17 +59,14 @@ public class DicedanyaConfig {
             DicedanyaScreen.femboyHeight = get(p, "femboyHeight");
             DicedanyaScreen.femboyLegs = get(p, "femboyLegs");
 
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
+            DicedanyaBuildSettings.maleBuild = getBuild(p, "maleBuild");
+            DicedanyaBuildSettings.femaleBuild = getBuild(p, "femaleBuild");
+            DicedanyaBuildSettings.transBuild = getBuild(p, "transBuild");
+            DicedanyaBuildSettings.femboyBuild = getBuild(p, "femboyBuild");
 
-    private static double get(Properties p, String key) {
-        try {
-            return Math.max(0, Math.min(1,
-                Double.parseDouble(p.getProperty(key, "0.0"))));
-        } catch (Exception e) {
-            return 0.0;
+        } catch (IOException e) {
+            System.err.println("[Dicedanya] Не удалось загрузить настройки:");
+            e.printStackTrace();
         }
     }
 
@@ -77,44 +74,92 @@ public class DicedanyaConfig {
         Properties p = new Properties();
 
         p.setProperty("gender", DicedanyaScreen.gender.name());
-        p.setProperty("ffvEnabled", String.valueOf(DicedanyaScreen.ffvEnabled));
+        p.setProperty("ffv", Boolean.toString(DicedanyaScreen.ffvEnabled));
 
-        p.setProperty("maleChest", String.valueOf(DicedanyaScreen.maleChest));
-        p.setProperty("maleWaist", String.valueOf(DicedanyaScreen.maleWaist));
-        p.setProperty("maleHips", String.valueOf(DicedanyaScreen.maleHips));
-        p.setProperty("maleButtocks", String.valueOf(DicedanyaScreen.maleButtocks));
-        p.setProperty("maleHeight", String.valueOf(DicedanyaScreen.maleHeight));
-        p.setProperty("maleLegs", String.valueOf(DicedanyaScreen.maleLegs));
+        put(p, "maleChest", DicedanyaScreen.maleChest);
+        put(p, "maleWaist", DicedanyaScreen.maleWaist);
+        put(p, "maleHips", DicedanyaScreen.maleHips);
+        put(p, "maleButtocks", DicedanyaScreen.maleButtocks);
+        put(p, "maleHeight", DicedanyaScreen.maleHeight);
+        put(p, "maleLegs", DicedanyaScreen.maleLegs);
 
-        p.setProperty("femaleChest", String.valueOf(DicedanyaScreen.femaleChest));
-        p.setProperty("femaleWaist", String.valueOf(DicedanyaScreen.femaleWaist));
-        p.setProperty("femaleHips", String.valueOf(DicedanyaScreen.femaleHips));
-        p.setProperty("femaleButtocks", String.valueOf(DicedanyaScreen.femaleButtocks));
-        p.setProperty("femaleHeight", String.valueOf(DicedanyaScreen.femaleHeight));
-        p.setProperty("femaleLegs", String.valueOf(DicedanyaScreen.femaleLegs));
+        put(p, "femaleChest", DicedanyaScreen.femaleChest);
+        put(p, "femaleWaist", DicedanyaScreen.femaleWaist);
+        put(p, "femaleHips", DicedanyaScreen.femaleHips);
+        put(p, "femaleButtocks", DicedanyaScreen.femaleButtocks);
+        put(p, "femaleHeight", DicedanyaScreen.femaleHeight);
+        put(p, "femaleLegs", DicedanyaScreen.femaleLegs);
 
-        p.setProperty("transChest", String.valueOf(DicedanyaScreen.transChest));
-        p.setProperty("transWaist", String.valueOf(DicedanyaScreen.transWaist));
-        p.setProperty("transHips", String.valueOf(DicedanyaScreen.transHips));
-        p.setProperty("transButtocks", String.valueOf(DicedanyaScreen.transButtocks));
-        p.setProperty("transHeight", String.valueOf(DicedanyaScreen.transHeight));
-        p.setProperty("transLegs", String.valueOf(DicedanyaScreen.transLegs));
+        put(p, "transChest", DicedanyaScreen.transChest);
+        put(p, "transWaist", DicedanyaScreen.transWaist);
+        put(p, "transHips", DicedanyaScreen.transHips);
+        put(p, "transButtocks", DicedanyaScreen.transButtocks);
+        put(p, "transHeight", DicedanyaScreen.transHeight);
+        put(p, "transLegs", DicedanyaScreen.transLegs);
 
-        p.setProperty("femboyChest", String.valueOf(DicedanyaScreen.femboyChest));
-        p.setProperty("femboyWaist", String.valueOf(DicedanyaScreen.femboyWaist));
-        p.setProperty("femboyHips", String.valueOf(DicedanyaScreen.femboyHips));
-        p.setProperty("femboyButtocks", String.valueOf(DicedanyaScreen.femboyButtocks));
-        p.setProperty("femboyHeight", String.valueOf(DicedanyaScreen.femboyHeight));
-        p.setProperty("femboyLegs", String.valueOf(DicedanyaScreen.femboyLegs));
+        put(p, "femboyChest", DicedanyaScreen.femboyChest);
+        put(p, "femboyWaist", DicedanyaScreen.femboyWaist);
+        put(p, "femboyHips", DicedanyaScreen.femboyHips);
+        put(p, "femboyButtocks", DicedanyaScreen.femboyButtocks);
+        put(p, "femboyHeight", DicedanyaScreen.femboyHeight);
+        put(p, "femboyLegs", DicedanyaScreen.femboyLegs);
+
+        p.setProperty("maleBuild", DicedanyaBuildSettings.maleBuild.name());
+        p.setProperty("femaleBuild", DicedanyaBuildSettings.femaleBuild.name());
+        p.setProperty("transBuild", DicedanyaBuildSettings.transBuild.name());
+        p.setProperty("femboyBuild", DicedanyaBuildSettings.femboyBuild.name());
 
         try {
             Files.createDirectories(FILE.getParent());
 
-            try (OutputStream out = Files.newOutputStream(FILE)) {
-                p.store(out, "Dicedanya settings");
+            try (OutputStream output = Files.newOutputStream(FILE)) {
+                p.store(output, "Dicedanya settings");
             }
+
         } catch (IOException e) {
+            System.err.println("[Dicedanya] Не удалось сохранить настройки:");
             e.printStackTrace();
+        }
+    }
+
+    private static double get(Properties p, String key) {
+        try {
+            double value = Double.parseDouble(
+                p.getProperty(key, "0")
+            );
+
+            return Math.max(0.0, Math.min(1.0, value));
+
+        } catch (NumberFormatException e) {
+            return 0.0;
+        }
+    }
+
+    private static void put(Properties p, String key, double value) {
+        p.setProperty(
+            key,
+            Double.toString(Math.max(0.0, Math.min(1.0, value)))
+        );
+    }
+
+    private static DicedanyaGender getGender(String value) {
+        try {
+            return DicedanyaGender.valueOf(value);
+        } catch (IllegalArgumentException e) {
+            return DicedanyaGender.MALE;
+        }
+    }
+
+    private static DicedanyaBuild getBuild(
+        Properties p,
+        String key
+    ) {
+        try {
+            return DicedanyaBuild.valueOf(
+                p.getProperty(key, "MEDIUM")
+            );
+        } catch (IllegalArgumentException e) {
+            return DicedanyaBuild.MEDIUM;
         }
     }
 }
