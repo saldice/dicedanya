@@ -13,17 +13,12 @@ public class DicedanyaConfig {
     public static void load() {
         Properties p = new Properties();
 
-        DicedanyaScreen.chest = 0.0;
-        DicedanyaScreen.waist = 0.0;
-        DicedanyaScreen.hips = 0.0;
-        DicedanyaScreen.buttocks = 0.0;
-        DicedanyaScreen.height = 0.0;
-        DicedanyaScreen.legs = 0.0;
-
-        if (!Files.exists(FILE)) return;
-
-        try (InputStream in = Files.newInputStream(FILE)) {
-            p.load(in);
+        try {
+            if (Files.exists(FILE)) {
+                try (InputStream in = Files.newInputStream(FILE)) {
+                    p.load(in);
+                }
+            }
 
             DicedanyaScreen.chest = get(p, "chest");
             DicedanyaScreen.waist = get(p, "waist");
@@ -31,6 +26,11 @@ public class DicedanyaConfig {
             DicedanyaScreen.buttocks = get(p, "buttocks");
             DicedanyaScreen.height = get(p, "height");
             DicedanyaScreen.legs = get(p, "legs");
+
+            String savedGender = p.getProperty("gender", "MALE");
+            DicedanyaScreen.gender = savedGender.equals("FEMALE")
+                ? DicedanyaGender.FEMALE
+                : DicedanyaGender.MALE;
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -55,12 +55,13 @@ public class DicedanyaConfig {
         p.setProperty("buttocks", String.valueOf(DicedanyaScreen.buttocks));
         p.setProperty("height", String.valueOf(DicedanyaScreen.height));
         p.setProperty("legs", String.valueOf(DicedanyaScreen.legs));
+        p.setProperty("gender", DicedanyaScreen.gender.name());
 
         try {
             Files.createDirectories(FILE.getParent());
 
             try (OutputStream out = Files.newOutputStream(FILE)) {
-                p.store(out, "Dicedanya character proportions");
+                p.store(out, "Dicedanya settings");
             }
         } catch (IOException e) {
             e.printStackTrace();
